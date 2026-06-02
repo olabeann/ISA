@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISA 계좌 완전 정복 가이드</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-primary: #3B82F6;
+    --blue-dark: #1D4ED8;
+    --blue-light: #EFF6FF;
+    --blue-mid: #DBEAFE;
+    --purple: #7C3AED;
+    --purple-light: #EDE9FE;
+    --green: #10B981;
+    --green-light: #D1FAE5;
+    --orange: #F59E0B;
+    --orange-light: #FEF3C7;
+    --red: #EF4444;
+    --red-light: #FEE2E2;
+    --bg: #F8FAFC;
+    --bg-white: #FFFFFF;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --border: #E2E8F0;
+    --radius: 16px;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+    --shadow: 0 4px 16px rgba(0,0,0,0.08);
+    --ig-gradient: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    word-break: keep-all;
+    line-height: 1.7;
+    font-size: clamp(14px, 2vw, 16px);
+  }
+
+  /* ── 인스타 버튼 ── */
+  .ig-banner { background: var(--bg-white); border-bottom: 1px solid var(--border); padding: 14px 20px; }
+  .ig-wrap { text-align: center; }
+  .ig-label { font-size: clamp(12px,1.8vw,14px); color: var(--text-secondary); margin-bottom: 10px; font-weight: 500; }
+  .ig-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--ig-gradient); color: #fff; border: none;
+    border-radius: 50px; padding: 12px 24px;
+    font-family: 'Pretendard', sans-serif; font-size: clamp(13px,2vw,15px); font-weight: 700;
+    cursor: pointer; text-decoration: none; min-height: 48px;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 14px rgba(188,24,136,.3);
+  }
+  .ig-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(188,24,136,.4); }
+
+  /* ── 히어로 ── */
+  .hero {
+    background: linear-gradient(135deg,#1E40AF 0%,#3B82F6 50%,#60A5FA 100%);
+    padding: clamp(40px,6vw,72px) 20px clamp(32px,5vw,60px);
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before { content:''; position:absolute; top:-60px; right:-60px; width:280px; height:280px; background:rgba(255,255,255,.06); border-radius:50%; }
+  .hero::after  { content:''; position:absolute; bottom:-80px; left:-40px; width:220px; height:220px; background:rgba(255,255,255,.05); border-radius:50%; }
+  .hero-badge {
+    display: inline-block; background: rgba(255,255,255,.2); color:#fff;
+    font-size: clamp(11px,1.6vw,13px); font-weight:600; padding:5px 14px;
+    border-radius:50px; margin-bottom:16px; border:1px solid rgba(255,255,255,.25);
+  }
+  .hero h1 { font-size:clamp(26px,5vw,46px); font-weight:800; color:#fff; line-height:1.25; margin-bottom:12px; position:relative; }
+  .hero p  { font-size:clamp(14px,2vw,17px); color:rgba(255,255,255,.82); margin-bottom:32px; position:relative; }
+  .hero-cards { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:680px; margin:0 auto; position:relative; }
+  @media(min-width:640px){ .hero-cards { grid-template-columns:repeat(4,1fr); } }
+  .hero-card {
+    background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25);
+    border-radius:var(--radius); padding:16px 12px; text-align:center; transition:transform .2s;
+  }
+  .hero-card:hover { transform:translateY(-3px); }
+  .hero-card-icon  { font-size:26px; margin-bottom:8px; }
+  .hero-card-title { font-size:clamp(11px,1.5vw,12px); color:rgba(255,255,255,.75); font-weight:500; margin-bottom:4px; }
+  .hero-card-value { font-size:clamp(13px,2vw,15px); color:#fff; font-weight:800; }
+
+  /* ── 컨테이너·섹션 ── */
+  .container { max-width:900px; margin:0 auto; padding:0 16px; }
+  section { padding:clamp(32px,5vw,60px) 0; }
+  section + section { border-top:1px solid var(--border); }
+  .section-label {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:clamp(11px,1.5vw,12px); font-weight:700; color:var(--blue-primary);
+    background:var(--blue-light); padding:5px 12px; border-radius:50px; margin-bottom:12px; letter-spacing:.03em;
+  }
+  .section-title { font-size:clamp(20px,3.5vw,30px); font-weight:800; color:var(--text-primary); margin-bottom:8px; }
+  .section-desc  { font-size:clamp(13px,2vw,15px); color:var(--text-secondary); margin-bottom:28px; }
+
+  /* ── 용어 툴팁 ── */
+  .term {
+    border-bottom: 2px dotted var(--blue-primary);
+    color: var(--blue-primary); cursor: help; position: relative;
+    font-weight: 700; display: inline-block;
+  }
+  .term .tip {
+    display: none; position: absolute; bottom: calc(100% + 8px); left: 50%;
+    transform: translateX(-50%); background: #1E293B; color: #fff;
+    font-size: 12px; font-weight: 500; line-height: 1.6;
+    padding: 10px 14px; border-radius: 10px; width: max-content; max-width: 240px;
+    z-index: 100; white-space: normal; pointer-events: none; text-align: left;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  }
+  .term .tip::after {
+    content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+    border:6px solid transparent; border-top-color:#1E293B;
+  }
+  .term:hover .tip, .term:focus .tip { display:block; }
+
+  /* ── 비유 박스 ── */
+  .analogy-box {
+    background: linear-gradient(135deg,#EDE9FE,#F5F3FF);
+    border: 1.5px solid #C4B5FD; border-radius: var(--radius);
+    padding: 16px 20px; margin: 16px 0;
+    font-size: clamp(13px,1.9vw,15px); color: #4C1D95; line-height: 1.75;
+  }
+  .analogy-box .analogy-label {
+    font-size: 11px; font-weight: 800; letter-spacing: .05em;
+    color: #7C3AED; margin-bottom: 6px; display: block;
+  }
+
+  /* ── 체크리스트 ── */
+  .checklist { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media(min-width:600px){ .checklist { grid-template-columns:repeat(2,1fr); } }
+  .check-item {
+    display:flex; align-items:flex-start; gap:12px;
+    background:var(--bg-white); border:1px solid var(--border);
+    border-radius:var(--radius); padding:16px 18px;
+    box-shadow:var(--shadow-sm); transition:box-shadow .2s,transform .2s;
+  }
+  .check-item:hover { box-shadow:var(--shadow); transform:translateY(-2px); }
+  .check-icon {
+    flex-shrink:0; width:26px; height:26px; background:var(--green);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:14px; margin-top:1px;
+  }
+  .check-text { font-size:clamp(13px,2vw,15px); font-weight:600; color:var(--text-primary); line-height:1.5; }
+  .check-text span { display:block; font-size:clamp(11px,1.6vw,13px); font-weight:400; color:var(--text-secondary); margin-top:4px; }
+
+  /* ── 테이블 ── */
+  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow-sm); margin-top:4px; }
+  table { width:100%; min-width:520px; border-collapse:collapse; background:var(--bg-white); font-size:clamp(12px,1.8vw,14px); }
+  thead tr { background:linear-gradient(135deg,#1E40AF,#3B82F6); }
+  thead th { padding:13px 14px; color:#fff; font-weight:700; text-align:left; white-space:nowrap; }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:var(--blue-light); }
+  tbody td { padding:13px 14px; color:var(--text-primary); vertical-align:top; }
+  .badge { display:inline-block; font-size:11px; font-weight:700; padding:3px 8px; border-radius:50px; }
+  .badge-blue   { background:var(--blue-mid);    color:var(--blue-dark); }
+  .badge-purple { background:var(--purple-light); color:var(--purple); }
+  .badge-green  { background:var(--green-light);  color:#047857; }
+
+  /* ── 절세 3대 카드 ── */
+  .tax-cards { display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:24px; }
+  @media(min-width:600px){ .tax-cards { grid-template-columns:repeat(2,1fr); } }
+  @media(min-width:900px){ .tax-cards { grid-template-columns:repeat(3,1fr); } }
+  .tax-card {
+    background:var(--bg-white); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px; box-shadow:var(--shadow-sm); position:relative; overflow:hidden;
+    transition:box-shadow .2s,transform .2s;
+  }
+  .tax-card:hover { box-shadow:var(--shadow); transform:translateY(-2px); }
+  .tax-card-num   { font-size:11px; font-weight:800; letter-spacing:.05em; color:var(--blue-primary); margin-bottom:10px; }
+  .tax-card-title { font-size:clamp(15px,2.5vw,18px); font-weight:800; color:var(--text-primary); margin-bottom:8px; }
+  .tax-card-desc  { font-size:clamp(12px,1.8vw,14px); color:var(--text-secondary); line-height:1.7; }
+  .tax-card-analogy { font-size:clamp(11px,1.6vw,13px); color:#7C3AED; margin-top:10px; line-height:1.6; background:var(--purple-light); padding:10px 12px; border-radius:10px; }
+  .tax-card-accent { position:absolute; top:0; right:0; width:80px; height:80px; border-radius:0 var(--radius) 0 100%; opacity:.08; }
+  .accent-blue   { background:var(--blue-primary); }
+  .accent-purple { background:var(--purple); }
+  .accent-green  { background:var(--green); }
+
+  /* ── 하이라이트 박스 ── */
+  .highlight-box {
+    background:linear-gradient(135deg,#F0FDF4,#DCFCE7); border:1.5px solid #86EFAC;
+    border-radius:var(--radius); padding:20px 24px; margin-top:20px;
+    display:flex; align-items:center; gap:16px;
+  }
+  .highlight-icon { font-size:32px; flex-shrink:0; }
+  .highlight-text { font-size:clamp(14px,2.2vw,17px); font-weight:700; color:#065F46; }
+  .highlight-text span { display:block; font-size:clamp(12px,1.8vw,14px); font-weight:400; color:#047857; margin-top:4px; }
+
+  /* ── tip 박스 ── */
+  .tip-box {
+    background:linear-gradient(135deg,#FFF7ED,#FEF3C7); border:1.5px solid #FDE68A;
+    border-radius:var(--radius); padding:16px 20px; margin:16px 0;
+    font-size:clamp(12px,1.8vw,14px); color:#92400E; line-height:1.75;
+  }
+  .tip-box strong { color:#78350F; }
+
+  /* ── FAQ ── */
+  .faq-list { display:flex; flex-direction:column; gap:10px; }
+  .faq-item { background:var(--bg-white); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-sm); transition:box-shadow .2s; }
+  .faq-item.open { box-shadow:var(--shadow); border-color:var(--blue-primary); }
+  .faq-q {
+    width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:18px 20px; background:none; border:none; cursor:pointer; text-align:left;
+    font-family:'Pretendard',sans-serif; font-size:clamp(13px,2vw,15px); font-weight:700;
+    color:var(--text-primary); min-height:56px; transition:background .15s;
+  }
+  .faq-q:hover { background:var(--blue-light); }
+  .faq-item.open .faq-q { color:var(--blue-primary); background:var(--blue-light); }
+  .faq-q-left { display:flex; align-items:center; gap:12px; }
+  .faq-q-num {
+    flex-shrink:0; width:28px; height:28px; background:var(--blue-mid); color:var(--blue-dark);
+    border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;
+  }
+  .faq-item.open .faq-q-num { background:var(--blue-primary); color:#fff; }
+  .faq-arrow {
+    flex-shrink:0; width:22px; height:22px; border-radius:50%; background:var(--border);
+    display:flex; align-items:center; justify-content:center; transition:transform .3s, background .2s;
+  }
+  .faq-item.open .faq-arrow { transform:rotate(180deg); background:var(--blue-primary); }
+  .faq-arrow svg { stroke:var(--text-muted); transition:stroke .2s; }
+  .faq-item.open .faq-arrow svg { stroke:#fff; }
+  .faq-a { max-height:0; overflow:hidden; transition:max-height .35s ease,padding .25s; padding:0 20px; }
+  .faq-item.open .faq-a { max-height:700px; padding:0 20px 22px; }
+  .faq-a-inner { font-size:clamp(12px,1.8vw,14px); color:var(--text-secondary); line-height:1.8; border-top:1px solid var(--border); padding-top:16px; }
+  .faq-a-inner strong { color:var(--text-primary); }
+  .faq-analogy { font-size:clamp(12px,1.7vw,13px); background:var(--purple-light); color:#5B21B6; padding:10px 14px; border-radius:10px; margin-top:12px; line-height:1.7; }
+
+  /* ── 링크 그리드 ── */
+  .link-grid { display:grid; grid-template-columns:1fr; gap:12px; margin-top:20px; }
+  @media(min-width:500px){ .link-grid { grid-template-columns:repeat(2,1fr); } }
+  .link-btn {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:15px 20px; border-radius:var(--radius);
+    font-family:'Pretendard',sans-serif; font-size:clamp(13px,2vw,15px); font-weight:700;
+    text-decoration:none; min-height:52px; transition:transform .15s,box-shadow .15s; border:none; cursor:pointer;
+  }
+  .link-btn:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+  .link-btn-primary { background:linear-gradient(135deg,#1E40AF,#3B82F6); color:#fff; }
+  .link-btn-outline { background:var(--bg-white); color:var(--blue-primary); border:1.5px solid var(--blue-primary); }
+
+  footer { background:var(--text-primary); color:rgba(255,255,255,.5); text-align:center; padding:24px 20px; font-size:12px; line-height:1.7; }
+  footer strong { color:rgba(255,255,255,.8); }
+  .text-blue  { color:var(--blue-primary); }
+  .text-red   { color:var(--red); }
+  .text-green { color:var(--green); }
+</style>
+</head>
+<body>
+
+<!-- ══ 상단 인스타 ══ -->
+<div class="ig-banner">
+  <div class="container">
+    <div class="ig-wrap">
+      <p class="ig-label">더 많은 꿀정보 얻고 싶다면?</p>
+      <a href="https://www.instagram.com/startup_tip_" target="_blank" rel="noopener" class="ig-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="white" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="white" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1" fill="white"/></svg>
+        @startup_tip_ 인스타그램 팔로우
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 히어로 ══ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">💰 절세 투자 가이드</div>
+    <h1>ISA 계좌<br>완전 정복 가이드</h1>
+    <p>세금은 줄이고, 수익은 키우는 스마트한 투자 계좌<br>경제를 몰라도 이 페이지 하나면 충분해요!</p>
+    <div class="hero-cards">
+      <div class="hero-card">
+        <div class="hero-card-icon">📅</div>
+        <div class="hero-card-title">의무가입기간</div>
+        <div class="hero-card-value">3년</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-icon">💵</div>
+        <div class="hero-card-title">연 납입한도</div>
+        <div class="hero-card-value">2,000만원</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-icon">🏆</div>
+        <div class="hero-card-title">비과세 한도</div>
+        <div class="hero-card-value">최대 400만원</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-icon">📊</div>
+        <div class="hero-card-title">초과분 세율</div>
+        <div class="hero-card-value">9.9%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 1. 핵심 요약 ══ -->
+<section>
+  <div class="container">
+    <div class="section-label">1️⃣ ISA 핵심 요약</div>
+    <h2 class="section-title">ISA가 뭔가요? 이것만 알면 끝!</h2>
+    <p class="section-desc">
+      ISA(<span class="term">개인종합자산관리계좌<span class="tip">Individual Savings Account. 예금·펀드·주식 등 여러 금융상품을 하나의 계좌에 담을 수 있는 통합 절세 계좌예요.</span></span>)는 쉽게 말해 <strong>"세금 할인 쿠폰이 붙은 투자 계좌"</strong>입니다. 일반 계좌로 투자하면 수익에 세금이 붙지만, ISA를 쓰면 세금을 훨씬 덜 내거나 아예 안 낼 수 있어요.
+    </p>
+
+    <div class="analogy-box">
+      <span class="analogy-label">🧃 이런 느낌이에요!</span>
+      마트에서 물건을 살 때 <strong>멤버십 카드</strong>를 내면 할인받는 것처럼,<br>
+      ISA 계좌는 투자할 때 꺼내는 <strong>"세금 할인 멤버십 카드"</strong>예요.<br>
+      단, 3년 이상 써야 할인 혜택이 온전히 적용돼요!
+    </div>
+
+    <div class="checklist">
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div class="check-text">
+          절세를 위한 투자 계좌
+          <span>투자 수익에 붙는 세금을 줄이거나 없애주는 특별한 계좌예요</span>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div class="check-text">
+          의무가입기간 3년 = 세제 혜택 ↑
+          <span>3년 이상 유지해야 비과세·분리과세 혜택이 적용돼요. 중간에 깨면 혜택이 사라져요!</span>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div class="check-text">
+          1인 1계좌만 개설 가능
+          <span>한 사람당 딱 하나만 만들 수 있어요. 증권사나 은행 중 한 곳을 잘 골라야 해요</span>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div class="check-text">
+          절세 효과 큰 자산부터 담는 전략 필요
+          <span>원래 세금이 없는 상품을 넣으면 효과가 없어요. 세금이 많이 붙는 상품부터 채워야 해요!</span>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div class="check-text">
+          가입기간 연장 가능
+          <span>만기일 3개월 전부터 만기일 하루 전까지 연장 신청을 할 수 있어요</span>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div class="check-text">
+          손익통산으로 순수익에만 과세
+          <span>A에서 500만원 벌고 B에서 200만원 잃었다면, 합쳐서 300만원에 대해서만 세금을 내요</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 2. 계좌 유형 비교 ══ -->
+<section>
+  <div class="container">
+    <div class="section-label">2️⃣ 계좌 유형 비교</div>
+    <h2 class="section-title">나는 어떤 유형일까?</h2>
+    <p class="section-desc">ISA는 소득에 따라 3가지 유형이 있어요. 내 유형에 따라 세금 면제 한도가 달라지니 꼭 확인하세요!</p>
+
+    <div class="analogy-box">
+      <span class="analogy-label">🎟️ 이런 느낌이에요!</span>
+      영화관 할인처럼, <strong>소득이 낮을수록 더 큰 할인</strong>을 받을 수 있어요.<br>
+      서민형·농어민형은 비과세 한도가 일반형의 <strong>2배(400만원)</strong>예요!
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>유형</th>
+            <th>가입 대상</th>
+            <th>연 납입한도</th>
+            <th>의무기간</th>
+            <th>세금 면제 한도</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-blue">일반형</span></td>
+            <td>만 19세 이상 누구나<br><small style="color:var(--text-muted)">(소득 제한 없음)<br>또는 15~19세 미만 직장인</small></td>
+            <td>연 2,000만원<br><small style="color:var(--text-muted)">(5년간 최대 1억)</small></td>
+            <td style="text-align:center;font-weight:700;">3년</td>
+            <td><strong class="text-blue">200만원</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">서민형</span></td>
+            <td>연봉 5,000만원 이하 직장인<br><small style="color:var(--text-muted)">또는 소득 3,800만원 이하 사업자</small></td>
+            <td>연 2,000만원</td>
+            <td style="text-align:center;font-weight:700;">3년</td>
+            <td><strong class="text-blue">400만원 🎉</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">농어민</span></td>
+            <td>농어민 소득 3,800만원 이하</td>
+            <td>연 2,000만원</td>
+            <td style="text-align:center;font-weight:700;">3년</td>
+            <td><strong class="text-blue">400만원 🎉</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip-box" style="margin-top:16px;">
+      💡 <strong>연봉 5,000만원 이하라면 무조건 서민형으로 가입하세요!</strong> 비과세 한도가 일반형의 2배라 혜택이 훨씬 커요. 가입 시 근로소득 원천징수영수증(회사에서 받는 연말정산 서류)만 제출하면 돼요.
+    </div>
+  </div>
+</section>
+
+<!-- ══ 3. 운용 제도 비교 ══ -->
+<section>
+  <div class="container">
+    <div class="section-label">3️⃣ 운용 제도 비교</div>
+    <h2 class="section-title">직접 할까? 맡길까?</h2>
+    <p class="section-desc">ISA는 어떻게 운용(관리)할지에 따라 3가지 방식이 있어요. 내 투자 스타일에 맞게 고르면 돼요!</p>
+
+    <div class="analogy-box">
+      <span class="analogy-label">🍽️ 이런 느낌이에요!</span>
+      <strong>중개형</strong>은 직접 요리하는 것, <strong>신탁형</strong>은 레시피 보고 요리사에게 지시하는 것,<br>
+      <strong>일임형</strong>은 "알아서 맛있게 해줘" 하고 셰프에게 통째로 맡기는 것이에요.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>유형</th>
+            <th>특징</th>
+            <th>투자 가능 상품</th>
+            <th>개설 가능 곳</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-blue">중개형</span><br><small style="color:var(--text-muted);font-size:11px;">🏆 가장 추천</small></td>
+            <td>내가 직접 원하는 상품을 골라서 투자</td>
+            <td>국내 상장 주식, ETF/ETN, 펀드, 채권, 리츠 등 <strong>가장 다양</strong></td>
+            <td>증권사</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">신탁형</span></td>
+            <td>내가 구체적으로 지시하면 기관이 실행</td>
+            <td>ETF/ETN, 펀드, 예금 등 (주식 직접 투자 불가)</td>
+            <td>은행, 증권, 보험사</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">일임형</span></td>
+            <td>전문가가 알아서 운용 (맡기는 방식)</td>
+            <td>펀드, ETF 등 (선택지가 가장 적음)</td>
+            <td>은행, 증권사</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip-box" style="margin-top:16px;">
+      💡 ETF가 뭔지 모르셔도 괜찮아요! <strong><span class="term">ETF<span class="tip">Exchange Traded Fund. 여러 주식을 한 묶음으로 만들어 주식처럼 사고팔 수 있는 상품이에요. 예를 들어 'S&P500 ETF'를 사면 미국 대표 500개 기업에 한꺼번에 투자하는 효과가 있어요.</span></span></strong>는 여러 주식을 한 바구니에 담아 파는 상품이에요. 직접 고르기 어렵다면 이런 ETF부터 시작하는 분이 많아요.
+    </div>
+  </div>
+</section>
+
+<!-- ══ 4. 절세 핵심 혜택 ══ -->
+<section>
+  <div class="container">
+    <div class="section-label">4️⃣ ISA 절세 핵심 혜택</div>
+    <h2 class="section-title">세금을 이렇게 줄일 수 있어요</h2>
+    <p class="section-desc">ISA의 절세 방법은 딱 3가지예요. 하나씩 쉽게 설명해 드릴게요!</p>
+
+    <div class="tax-cards">
+      <div class="tax-card">
+        <div class="tax-card-accent accent-blue"></div>
+        <div class="tax-card-num">① BENEFIT</div>
+        <div class="tax-card-title">과세 이연</div>
+        <div class="tax-card-desc">세금 납부를 만기까지 미뤄서, 그 돈을 계속 재투자할 수 있어요.</div>
+        <div class="tax-card-analogy">🕐 <strong>비유:</strong> 세금 낼 돈을 잠깐 빌려서 계속 굴리는 것! 나중에 내도 되니까 그 사이에 이자가 이자를 낳아요.</div>
+      </div>
+      <div class="tax-card">
+        <div class="tax-card-accent accent-purple"></div>
+        <div class="tax-card-num">② BENEFIT</div>
+        <div class="tax-card-title">비과세·분리과세</div>
+        <div class="tax-card-desc">수익 최대 400만원까지는 세금 0원! 그 이상도 9.9%만 내면 돼요.</div>
+        <div class="tax-card-analogy">🎁 <strong>비유:</strong> 첫 400만원은 세금 면제 쿠폰 적용! 그 이후는 원래 15.4%에서 9.9%로 할인.</div>
+      </div>
+      <div class="tax-card">
+        <div class="tax-card-accent accent-green"></div>
+        <div class="tax-card-num">③ BENEFIT</div>
+        <div class="tax-card-title">손익통산</div>
+        <div class="tax-card-desc">이 상품에서 번 돈과 저 상품에서 잃은 돈을 합쳐서 남은 수익에만 세금을 내요.</div>
+        <div class="tax-card-analogy">⚖️ <strong>비유:</strong> 시험 평균으로 등급 매기듯, 전체 수익·손실을 합산해서 세금 계산!</div>
+      </div>
+    </div>
+
+    <!-- 과세이연 테이블 -->
+    <h3 style="font-size:clamp(16px,2.5vw,20px);font-weight:800;margin-bottom:8px;margin-top:36px;">① 과세 이연 — 어떤 상품이 유리할까?</h3>
+    <p style="font-size:clamp(12px,1.8vw,14px);color:var(--text-secondary);margin-bottom:12px;">같은 ETF라도 ISA에 넣을 때 세금 혜택이 다를 수 있어요. 아래 표로 확인해 보세요!</p>
+
+    <div class="tip-box">
+      💡 <strong>국내 주식형 ETF 매매차익</strong>은 원래부터 세금이 없어요. 그래서 ISA에 넣어도 추가 혜택이 없어요 (=이미 공짜인데 또 공짜 쿠폰을 줄 필요가 없는 것). 반면 <strong>해외 ETF나 분배금</strong>은 원래 15.4% 세금이 붙는데, ISA에 넣으면 이 세금을 훨씬 줄일 수 있어요!
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>상품 종류</th>
+            <th>일반 계좌로 투자 시</th>
+            <th>ISA 계좌로 투자 시</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>국내 주식형 ETF — 매매차익<br><small style="color:var(--text-muted)">사고팔 때 생기는 수익</small></td>
+            <td><span style="color:var(--green);font-weight:700;">원래 세금 없음 (비과세)</span></td>
+            <td><span style="color:var(--red);font-weight:700;">효과 없음 ❌ 비추천</span></td>
+          </tr>
+          <tr>
+            <td>국내 주식형 ETF — 분배금<br><small style="color:var(--text-muted)">주식 배당처럼 받는 수익</small></td>
+            <td>15.4% 세금 부과</td>
+            <td><span style="color:var(--blue-primary);font-weight:700;">세금 나중으로 미룸 ✅</span></td>
+          </tr>
+          <tr>
+            <td>해외 ETF 및 기타 ETF — 매매차익</td>
+            <td>15.4% 세금 부과</td>
+            <td><span style="color:var(--blue-primary);font-weight:700;">세금 나중으로 미룸 ✅</span></td>
+          </tr>
+          <tr>
+            <td>해외 ETF 및 기타 ETF — 분배금</td>
+            <td>15.4% 세금 부과</td>
+            <td><span style="color:var(--blue-primary);font-weight:700;">세금 나중으로 미룸 ✅</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 비과세·분리과세 -->
+    <h3 style="font-size:clamp(16px,2.5vw,20px);font-weight:800;margin-bottom:12px;margin-top:36px;">② 비과세·분리과세 — 얼마나 혜택받을 수 있을까?</h3>
+
+    <div class="analogy-box">
+      <span class="analogy-label">🛒 이런 느낌이에요!</span>
+      쇼핑몰에서 "200만원까지는 무료배송, 그 이상은 배송비 9.9%만!" 같은 혜택이에요.<br>
+      일반 계좌는 배송비 15.4%를 무조건 내야 하는데, ISA는 첫 200만원은 공짜이고 이후도 9.9%로 할인!
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>구분</th><th>내용</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:700;">비과세<br><small style="color:var(--text-muted);font-weight:400;">세금 0원 구간</small></td>
+            <td>가입 기간 중 순수익 <strong class="text-blue">200만원까지는 세금 0원!</strong><br><small style="color:var(--text-muted)">(서민형·농어민형은 400만원까지)</small></td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;">분리과세<br><small style="color:var(--text-muted);font-weight:400;">할인 세율 구간</small></td>
+            <td>비과세 한도를 넘는 수익은 <strong class="text-blue">9.9%만 세금</strong> 납부<br><small style="color:var(--text-muted)">(일반 계좌는 15.4% — ISA가 훨씬 저렴해요!)</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 손익통산 -->
+    <h3 style="font-size:clamp(16px,2.5vw,20px);font-weight:800;margin-bottom:6px;margin-top:36px;">③ 손익통산 — 손실이 있으면 세금이 줄어요!</h3>
+    <p style="font-size:clamp(12px,1.8vw,14px);color:var(--text-secondary);margin-bottom:12px;">
+      예시: A 상품에서 <strong>500만원 수익</strong> / B 상품에서 <strong>200만원 손실</strong>이 생긴 경우
+    </p>
+
+    <div class="analogy-box">
+      <span class="analogy-label">📊 이런 느낌이에요!</span>
+      일반 계좌는 번 돈(500만원)에만 세금 → <strong>200만원 잃은 건 없는 취급!</strong><br>
+      ISA는 번 돈에서 잃은 돈을 빼고 남은 수익(300만원)에만 세금 → <strong>훨씬 공평하고 유리!</strong>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>구분</th><th>일반 계좌</th><th>ISA 계좌</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:700;">세금 계산 기준</td>
+            <td>500만원 <small style="color:var(--text-muted)">(A 수익에만 과세. 손실은 무시)</small></td>
+            <td><strong class="text-blue">300만원</strong> <small style="color:var(--text-muted)">(500 - 200, 손익을 합산)</small></td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;">세율</td>
+            <td>15.4%</td>
+            <td><strong class="text-blue">9.9%</strong> (분리과세)</td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;">최종 세금</td>
+            <td><strong class="text-red">약 77만원 😢</strong></td>
+            <td><strong class="text-green">약 9만 9천원 😊</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight-box">
+      <div class="highlight-icon">💰</div>
+      <div class="highlight-text">
+        ISA 계좌로 약 <span style="font-size:1.2em;color:#065F46;font-weight:900;">67만원 절감!</span>
+        <span>같은 투자 결과도 어떤 계좌를 쓰느냐에 따라 세금이 이렇게 달라져요. 계좌 선택이 곧 절세 전략!</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FAQ ══ -->
+<section>
+  <div class="container">
+    <div class="section-label">❓ 자주 묻는 질문</div>
+    <h2 class="section-title">헷갈리는 것들만 모았어요</h2>
+    <p class="section-desc">처음 ISA를 접하는 분들이 가장 많이 물어보는 질문들이에요!</p>
+    <div class="faq-list">
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q-left"><div class="faq-q-num">Q1</div>ISA 계좌, 어디서 만들어요?</div>
+          <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">
+          ISA 계좌는 <strong>운용 유형에 따라 만들 수 있는 곳이 달라요.</strong><br><br>
+          • <strong>중개형 (가장 추천)</strong>: 삼성증권, 키움증권, 미래에셋 등 <strong>증권사 앱</strong>에서 개설<br>
+          • <strong>신탁형</strong>: 은행(국민, 신한, 하나 등), 증권사, 보험사에서 개설<br>
+          • <strong>일임형</strong>: 은행, 증권사에서 개설<br><br>
+          직접 주식이나 ETF에 투자하고 싶다면 <strong>증권사에서 중개형</strong>으로 만드는 걸 추천해요!
+          <div class="faq-analogy">💡 <strong>처음이라 모르겠다면?</strong> 네이버페이, 토스증권, 카카오페이증권에서도 ISA 계좌를 만들 수 있어요. 앱이 간편해서 초보자도 쉽게 시작할 수 있어요.</div>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q-left"><div class="faq-q-num">Q2</div>ISA에 어떤 걸 넣어야 세금을 가장 많이 아낄 수 있나요?</div>
+          <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">
+          <strong>원래 세금이 많이 붙는 상품</strong>을 ISA에 넣어야 절세 효과가 커요.<br><br>
+          ✅ <strong>넣으면 좋은 것</strong>: 해외 ETF(미국 S&P500, 나스닥 등), 국내 ETF 분배금, 채권, 리츠<br>
+          ❌ <strong>넣어도 의미 없는 것</strong>: 국내 주식·국내 주식형 ETF 매매차익 (원래 세금이 없어서 ISA 효과가 없음)<br><br>
+          핵심 전략은 <strong>"세금이 많이 붙는 걸 ISA에, 원래 세금 없는 건 일반 계좌에!"</strong>
+          <div class="faq-analogy">💡 <strong>쉽게 말하면:</strong> 세금이 없는 곳엔 할인 쿠폰을 쓸 필요가 없어요. 세금이 붙는 곳에 쿠폰을 써야 절약이 되죠!</div>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q-left"><div class="faq-q-num">Q3</div>3년 안에 돈이 급하게 필요하면 어떡하나요?</div>
+          <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">
+          <strong>3년 안에 해지하면 세금 혜택이 모두 사라져요!</strong> 이연됐던 세금도 그때 전부 다 내야 해요.<br><br>
+          다만 아래 특별한 상황에서는 예외적으로 혜택을 유지하면서 해지할 수 있어요:<br>
+          사망, 해외이주, 천재지변, 퇴직, 폐업, 3개월 이상 입원 등<br><br>
+          그래서 ISA는 <strong>"최소 3년은 건드리지 않아도 되는 돈"</strong>으로 시작하는 게 좋아요!
+          <div class="faq-analogy">💡 <strong>비유:</strong> 정기예금처럼, 중간에 깨면 이자를 못 받는 것과 비슷해요. 만기까지 기다려야 진짜 혜택을 받아요!</div>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q-left"><div class="faq-q-num">Q4</div>서민형은 어떻게 신청하나요? 복잡한가요?</div>
+          <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">
+          생각보다 간단해요! 가입 시 소득을 증명하는 서류 하나만 내면 돼요.<br><br>
+          • <strong>직장인</strong>: 연봉 5,000만원 이하 → 근로소득 원천징수영수증 제출<br>
+          <small style="color:var(--text-muted)">(회사 연말정산 서류 or 홈택스에서 PDF로 받을 수 있어요)</small><br>
+          • <strong>사업자</strong>: 소득 3,800만원 이하 → 종합소득세 신고서 등 제출<br><br>
+          <strong>서민형은 비과세 한도가 400만원</strong>으로 일반형(200만원)의 2배예요. 조건이 된다면 꼭 서민형으로 가입하세요!
+          <div class="faq-analogy">💡 <strong>홈택스에서 간편 발급:</strong> 홈택스(hometax.go.kr) → 민원증명 → 소득확인증명서 출력 → 제출!</div>
+        </div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q-left"><div class="faq-q-num">Q5</div>3년이 지나면 그냥 해지해야 하나요?</div>
+          <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">
+          아니요! 만기가 되어도 <strong>세 가지 선택지</strong>가 있어요.<br><br>
+          1. <strong>만기 해지</strong>: 세금 정산하고 돈을 받아가기<br>
+          2. <strong>기간 연장</strong>: 만기일 3개월 전부터 연장 신청해서 계속 유지하기<br>
+          3. ⭐ <strong>연금계좌로 이전</strong>: 만기 후 60일 안에 IRP·연금저축으로 옮기면 이전 금액의 10%(최대 300만원)를 세액공제 추가로 받을 수 있어요!<br><br>
+          노후 준비를 하고 싶다면 <strong>연금계좌 이전</strong>이 가장 알뜰한 선택이에요.
+          <div class="faq-analogy">💡 <strong>세액공제란?</strong> 내야 할 세금을 직접 빼주는 것이에요. 예를 들어 세금이 50만원이었는데 세액공제 30만원이 생기면 실제로는 20만원만 내면 돼요!</div>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ 공식 링크 ══ -->
+<section>
+  <div class="container">
+    <div class="section-label">🔗 공식 링크</div>
+    <h2 class="section-title">더 정확하게 알고 싶다면</h2>
+    <p class="section-desc">아래 공식 기관 사이트에서 최신 정보를 직접 확인해 보세요</p>
+    <div class="link-grid">
+      <a href="https://www.fss.or.kr" target="_blank" rel="noopener" class="link-btn link-btn-primary">🏛️ 금융감독원 공식 사이트</a>
+      <a href="https://www.moef.go.kr" target="_blank" rel="noopener" class="link-btn link-btn-outline">📋 기획재정부 세제 안내</a>
+      <a href="https://www.nts.go.kr" target="_blank" rel="noopener" class="link-btn link-btn-outline">💼 국세청 홈택스</a>
+      <a href="https://fine.fss.or.kr" target="_blank" rel="noopener" class="link-btn link-btn-primary">📊 파인 — 금융상품 한눈비교</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 하단 인스타 ══ -->
+<div style="background:var(--bg-white);border-top:1px solid var(--border);padding:36px 20px;">
+  <div class="container">
+    <div class="ig-wrap">
+      <p class="ig-label" style="font-size:clamp(14px,2vw,16px);font-weight:700;color:var(--text-primary);margin-bottom:6px;">더 많은 꿀정보 얻고 싶다면?</p>
+      <p class="ig-label">절세·투자·재테크 팁을 매일 업데이트하고 있어요 📲</p>
+      <a href="https://www.instagram.com/startup_tip_" target="_blank" rel="noopener" class="ig-btn" style="font-size:clamp(14px,2.2vw,16px);padding:14px 28px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="white" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="white" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1" fill="white"/></svg>
+        @startup_tip_ 팔로우하기
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>ISA 계좌 완전 정복 가이드</strong><br>
+  본 콘텐츠는 일반적인 금융 정보 제공을 목적으로 하며, 투자 권유나 세무 상담이 아닙니다.<br>
+  실제 투자 결정 전 금융전문가 또는 세무사와 상담하시기 바랍니다.
+</footer>
+
+<script>
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+</script>
+</body>
+</html>
